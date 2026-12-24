@@ -10,6 +10,11 @@ on:
         description: "Optional space-separated scene names (empty = all)"
         required: false
         default: ""
+  push:
+    branches: [main]
+    paths: [".render-trigger"]
+permissions:
+  contents: write
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -19,6 +24,21 @@ jobs:
         worker: [0, 1, 2, 3]
     steps:
       - uses: actions/checkout@v4
+      - name: Read config (trigger file wins over dispatch inputs)
+        id: cfg
+        run: |
+          PROJECT="${{ inputs.project }}"
+          SCENES="${{ inputs.scenes }}"
+          if [ -f .render-trigger ]; then
+            P=$(grep '^project=' .render-trigger | cut -d= -f2-)
+            S=$(grep '^scenes=' .render-trigger | cut -d= -f2-)
+            [ -n "$P" ] && PROJECT="$P"
+            SCENES="$S"
+          fi
+          [ -z "$PROJECT" ] && PROJECT="yang-menyahut"
+          echo "project=$PROJECT" >> "$GITHUB_OUTPUT"
+          echo "scenes=$SCENES" >> "$GITHUB_OUTPUT"
+          echo "Rendering project=$PROJECT scenes=[$SCENES] worker=${{ matrix.worker }}"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,7 +47,6 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-open-sans fonts-anonymous-pro fonts-texgyre
           fc-cache -f
-          fc-list | grep -iE "open sans|anonymous|bonum" | head
       - name: Cache Playwright Chromium
         uses: actions/cache@v4
         with:
@@ -38,12 +57,38 @@ jobs:
           pip install playwright==1.66.1
           python -m playwright install --with-deps chromium
       - name: Render scenes (worker ${{ matrix.worker }} of 4)
-        working-directory: projects/${{ inputs.project }}
-        run: python render.py ${{ matrix.worker }} 4 ${{ inputs.scenes }}
+        working-directory: projects/${{ steps.cfg.outputs.project }}
+        run: python render.py ${{ matrix.worker }} 4 ${{ steps.cfg.outputs.scenes }}
       - name: Upload segments
         uses: actions/upload-artifact@v4
         with:
-          name: seg-${{ inputs.project }}-${{ matrix.worker }}
-          path: projects/${{ inputs.project }}/seg/*.mp4
+          name: seg-${{ matrix.worker }}
+          path: projects/${{ steps.cfg.outputs.project }}/seg/*.mp4
           if-no-files-found: ignore
           retention-days: 7
+  collect:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download all segments
+        uses: actions/download-artifact@v4
+        with:
+          pattern: seg-*
+          path: out/seg
+          merge-multiple: true
+      - name: Publish segments to render-output branch
+        run: |
+          ls -la out/seg
+          date -u +"rendered %Y-%m-%dT%H:%M:%SZ run ${{ github.run_id }}" > out/render-info.txt
+          git config user.name "temaram-render"
+          git config user.email "render@temaram.local"
+          git checkout --orphan render-output
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name out -exec rm -rf {} +
+          mv out/seg seg
+          mv out/render-info.txt render-info.txt
+          rmdir out
+          git add seg render-info.txt
+          git commit -m "render output run ${{ github.run_id }}"
+          git push -f origin render-output
