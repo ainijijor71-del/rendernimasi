@@ -99,6 +99,15 @@ function kamarRS(u,gelas=0){
  if(gelas>0&&gelas<1)glow(X,gx+15,by-214,60,'190,230,240',.35);
  motes(X,u,420,240,760,520,'190,230,235',22,.4)}
 
+const jalan=(u,a,b)=>{const t=Math.max(0,Math.min(1,(u-a)/(b-a)));
+ return{d:(b-a)*(t*t*(3-2*t)),v:Math.min(1,6*t*(1-t)*1.5)}};
+const senterSorot=ang=>(c,hx,hy)=>{const L=820;
+ c.save();c.translate(hx+22,hy-3);c.rotate(ang);
+ const g=c.createLinearGradient(0,0,L,0);
+ g.addColorStop(0,'rgba(255,236,180,.34)');g.addColorStop(1,'rgba(255,236,180,0)');
+ c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.lineTo(L,-120);c.lineTo(L,120);c.closePath();c.fill();
+ c.fillStyle='rgba(255,240,200,.20)';c.beginPath();c.ellipse(L,0,54,118,0,0,TAU);c.fill();
+ c.restore();senter(c,hx+16,hy-3,ang)};
 const brankar=(x,y,s,a=.9)=>{X.save();X.translate(x,y);X.scale(s,s);X.globalAlpha=a;
  X.fillStyle='#0a1418';X.fillRect(-190,-120,380,26);X.fillRect(-170,-94,18,74);X.fillRect(150,-94,18,74);
  X.fillRect(-190,-150,26,34);X.beginPath();X.arc(-150,-8,17,0,TAU);X.arc(158,-8,17,0,TAU);X.fill();
@@ -114,18 +123,19 @@ Object.assign(CAMS,{
  patroli:[[0,3,[1.35,580,420],[1.5,640,410],'cine',1.0],
          [3,4.6,[1.9,610,400],[2.1,615,390],'soft',1.8],
          [4.6,6.5,[1.5,680,400],[1.25,880,380],'cine',.6]],
- pintu:[[0,2.8,[1.3,720,340],[1.55,760,360],'cine',1.0],
-         [2.8,5.5,[1.35,700,410],[1.15,620,400],'cine',.6]],
+ pintu:[[0,2.2,[2.4,1000,255],[2.6,1000,265],'cine',1.8],
+         [2.2,5.5,[1.35,720,410],[1.15,640,400],'cine',.6]],
  suara:[[0,3.2,[1.85,440,400],[2.0,460,420],'cine',1.6],
          [3.2,6.5,[1.5,560,440],[1.7,700,560],'cine',.9]],
  buka:[[0,3.4,[1.6,500,420],[1.75,600,410],'cine',1.2],
          [3.4,7,[1.75,600,410],[1.2,760,400],'cine',.6]],
  kamar:[[0,3.4,[1.05,460,430],[1.3,660,440],'cine',.7],
          [3.4,7,[1.9,1080,480],[2.15,1140,475],'soft',1.7]],
- ngesot:[[0,3,[1.35,700,500],[1.6,780,520],'cine',.8],
-         [3,6.5,[1.2,620,460],[1.45,720,510],'cine',1.1]],
+ ngesot:[[0,2.6,[1.35,700,500],[1.55,760,520],'cine',.8],
+         [2.6,4.2,[2.3,980,740],[2.5,1010,750],'cine',1.6],
+         [4.2,6.5,[1.15,600,450],[1.35,680,500],'cine',1.1]],
  lari:[[0,2,[1.2,640,430,.025],[1.4,620,420,-.02],'lin',1.0],
-         [2,4,[1.6,560,640,-.03],[1.8,700,650,.02],'lin',1.4],
+         [2,4,[1.55,620,640,-.03],[1.75,740,650,.02],'lin',1.4],
          [4,6,[1.35,700,420,.02],[1.15,780,400,-.015],'cine',.7]],
  ruangperawat:[[0,3.6,[1.5,470,410],[1.7,520,400],'cine',1.2],
          [3.6,7.5,[1.1,620,395],[1.6,830,400],'cine',.8]],
@@ -149,21 +159,21 @@ scene('datang',6.5,{bgm:'sunyi',bgmv:.55,amb:'malam',alas:['listrik','tetes'],
    X.restore();
    bay(x-40,858,64,.45);
    fig(BIMA,x-40,856,.62,{ph,am:.75,lean:.03,gaya:'sorot',
-    hold:(c,hx,hy)=>senter(c,hx+16,hy-3,.05)},BADAN.bima);
-   sorot(X,x+52,856-218,.06,620,.16,.4)}});
+    hold:senterSorot(.05)},BADAN.bima)}});
  cap('Shift pertamaku di rumah sakit itu,',.7,3.0);
  cap('jam dua belas malam. Lantai tiga sepi.',3.1,6.2)});
 
 // 2 — Pak Darma memberi aturan
 scene('peringatan',7,{bgmv:.5,amb:'malam',alas:['listrik','jam']},u=>{perfNow=u*1000;
- lorongBG('lorong',u,900+u*62,1.4,540,.66);cam(X,800,540,1.4);
- const ph=u*TAU/1.45;
+ const wk=jalan(u,0,2.6);
+ lorongBG('lorong',u,900+wk.d*62,1.4,540,.66);cam(X,800,540,1.4);
+ const ph=wk.d*TAU/1.45;
  bay(600,858,58,.45);bay(920,858,62,.45);
- fig(DARMA,600,856,.62,{ph,am:.48,lean:.14,head:.08,gaya:[[0,'santai'],[1.2,'tunjuk'],[4.6,'tunjuk']],
+ fig(DARMA,600,856,.62,{ph,am:.48*wk.v,lean:.14,head:.08,gaya:[[0,'santai'],[1.2,'tunjuk'],[4.6,'tunjuk']],
   hold:tongkat},BADAN.darma);
- fig(BIMA,920,856,.64,{flip:1,ph:ph+1.4,am:.42,gaya:[[0,'saku'],[2.6,'dengar'],[5,'cemas']],
-  hold:(c,hx,hy)=>senter(c,hx+16,hy-3,.5)},BADAN.bima);
- brankar(1500-u*210,900,1.15,.55);
+ fig(BIMA,920,856,.64,{flip:1,ph:ph+1.4,am:.42*wk.v,gaya:'sorot',
+  hold:senterSorot(.42)},BADAN.bima);
+ brankar(1500-wk.d*210,900,1.15,.55);
  cap('Pak Darma, petugas lama,',.6,2.5);
  cap('cuma berpesan satu hal.',2.6,4.4);
  cap('Kamar tiga belas kosong.',4.5,5.9);
@@ -171,13 +181,14 @@ scene('peringatan',7,{bgmv:.5,amb:'malam',alas:['listrik','jam']},u=>{perfNow=u*
 
 // 3 — Sari menenangkan
 scene('sari',6,{bgmv:.5,amb:'malam',alas:['listrik','tetes']},u=>{perfNow=u*1000;
- lorongBG('lorong',u,760+u*48,1.4,540,.68);cam(X,800,540,1.4);
+ const wk2=jalan(u,0,3.4);
+ lorongBG('lorong',u,760+wk2.d*48,1.4,540,.68);cam(X,800,540,1.4);
  const sx=520+ss(0,3.4,u)*300,ss2=.6+ss(0,3.4,u)*.14;
  bay(sx,860,58,.45);bay(1000,858,62,.45);
- fig(SARI,sx,858,ss2,{ph:u*TAU/1.3,am:u<3.4?.68:0,gaya:'bawa',hold:nampan,
+ fig(SARI,sx,858,ss2,{ph:wk2.d*TAU/1.3,am:.68*wk2.v,gaya:'bawa',hold:nampan,
   head:-.04+Math.sin(u*1.6)*.03},BADAN.sari);
- fig(BIMA,1000,856,.64,{flip:1,gaya:[[0,'saku'],[3,'dengar']],
-  hold:(c,hx,hy)=>senter(c,hx+16,hy-3,.5)},BADAN.bima);
+ fig(BIMA,1000,856,.64,{flip:1,gaya:'sorot',
+  hold:senterSorot(.45)},BADAN.bima);
  cap('Sari, perawat jaga, tertawa kecil.',.6,3.0);
  cap('Katanya, bel itu sudah lama',3.1,4.7);
  cap('tidak tersambung.',4.8,5.8)});
@@ -190,27 +201,27 @@ scene('patroli',6.5,{bgm:'stop',amb:'malam',alas:['listrik'],
  dunia('rumahsakit',{u,scroll,z:1.45,cy:500,depan:0,nyala:on,
   hero:x=>{
    const a=ss(3.4,4.4,u)*(1-ss(4.55,4.75,u));
-   if(a)hantu(x+520,856,.5,{t:u,eyes:ss(3.9,4.4,u)},a*.55);
+   if(a){hantu(x+470,856,.88,{t:u,eyes:0},a*.22);
+     hantu(x+520,856,.5,{t:u,eyes:ss(3.9,4.4,u)},a*.55)}
    brankar(x+760-u*240,905,1.25,.8);
    bay(x-40,858,64,.45);
    fig(BIMA,x-40,856,.62,{ph,am:u<3.9?.75:0,lean:.03,
-    gaya:[[0,'sorot'],[3.9,'dengar'],[4.7,'kaget']],
-    hold:(c,hx,hy)=>senter(c,hx+16,hy-3,.05)},BADAN.bima);
-   sorot(X,x+52,856-218,.06,620,.16,on*.42)}});
+    gaya:'sorot',
+    hold:senterSorot(.05)},BADAN.bima)}});
  cap('Jam dua, lampu lorong',.6,2.4);
  cap('mulai berkedip.',2.5,3.9);
  cap('Lalu... bel itu bunyi.',4.2,6.2)});
 
 // 5 — pintu kamar 13, lampu bel menyala
 scene('pintu',5.5,{amb:'malam',alas:['listrik'],efek:{belpasien:[.8,2.2,3.6]},heart:.55},u=>{perfNow=u*1000;
- lorongBG('lorong',u,1450+u*46,1.5,530,.55+.2*kedip(u,5));cam(X,800,530,1.5);
- const dw=280+ss(0,2.8,u)*90,dh=520+ss(0,2.8,u)*90;
+ const wk3=jalan(u,0,3.4);
+ lorongBG('lorong',u,1450+wk3.d*46,1.5,530,.55+.2*kedip(u,5));cam(X,800,530,1.5);
+ const dw=280+ss(0,3.4,u)*90,dh=520+ss(0,3.4,u)*90;
  pintu13(900,866,dw,dh,u,0,1);
  const bx5=430+ss(0,3.4,u)*150;
  bay(bx5,858,60,.45);
- fig(BIMA,bx5,856,.62,{ph:u*TAU/1.5,am:u<3.4?.5:0,gaya:[[0,'sorot'],[3.4,'dengar'],[4.4,'cemas']],
-  hold:(c,hx,hy)=>senter(c,hx+16,hy-3,.12)},BADAN.bima);
- sorot(X,bx5+96,856-218,.1,520,.15,.36);
+ fig(BIMA,bx5,856,.62,{ph:wk3.d*TAU/1.5,am:.5*wk3.v,head:ss(3.4,4.2,u)*.1,gaya:'sorot',
+  hold:senterSorot(.12)},BADAN.bima);
  cap('Sekali. Dua kali.',.7,2.5);
  cap('Dari kamar yang katanya kosong.',2.7,5.2)});
 
@@ -225,9 +236,8 @@ scene('suara',6.5,{bgm:'teror',bgmv:.45,amb:'malam',alas:['listrik'],
    X.lineWidth=7;X.beginPath();X.moveTo(x,852);
    X.quadraticCurveTo(x-30*a,868,x-(60+90*a)-Math.sin(u+i)*10,878);X.stroke()}X.restore()}
  bay(600,858,62,.45);
- fig(BIMA,600+ss(0,3,u)*36,856,.64,{lean:.06+ss(0,3,u)*.08,gaya:[[0,'dengar'],[3.4,'kaget'],[4.4,'takut']],
-  hold:(c,hx,hy)=>senter(c,hx+16,hy-3,.2)},BADAN.bima);
- sorot(X,600+100,856-224,.14,480,.15,.34);
+ fig(BIMA,600+ss(0,3,u)*36,856,.64,{lean:.06+ss(0,3,u)*.08,gaya:'sorot',
+  hold:senterSorot(.42)},BADAN.bima);
  cap('Lalu ada suara perempuan.',.7,2.8);
  cap('Pelan sekali.',2.9,4.2);
  cap('Mas... tolong. Saya haus.',4.4,6.2)});
@@ -241,9 +251,8 @@ scene('buka',7,{bgmv:.45,amb:'malam',alas:['listrik'],
  pintu13(880,856,300,560,u,open,0);
  const bx=560+ss(1.2,3.4,u)*120+ss(4.2,6.6,u)*170;
  bay(bx,858,62,.45);
- fig(BIMA,bx,856,.64,{ph:u*TAU/1.6,am:(u>1.2&&u<3.4)||u>4.2?.45:0,lean:.05,gaya:[[0,'cemas'],[1.4,'raih'],[4.2,'mengendap'],[5.8,'takut']],
-  hold:(c,hx,hy)=>senter(c,hx+16,hy-3,.16)},BADAN.bima);
- sorot(X,bx+100,856-224,.12,540,.16,.38);
+ fig(BIMA,bx,856,.64,{ph:u*TAU/1.6,am:(u>1.2&&u<3.4)||u>4.2?.45:0,lean:.05,gaya:[[0,'sorot'],[1.4,'raih'],[4.2,'sorot']],
+  hold:senterSorot(.12)},BADAN.bima);
  depanKamera('tirai',{geser:120-ss(3.4,7,u)*190,blur:11});
  cap('Aku tahu aturannya.',.6,2.3);
  cap('Tapi suaranya... seperti orang kesakitan.',2.5,4.9);
@@ -254,13 +263,10 @@ scene('kamar',7,{bgmv:.4,amb:'malam',alas:['tetes','jam'],
  efek:{jatuh:[5.2],napas:[6]},heart:.75},u=>{perfNow=u*1000;
  kamarRS(u,ss(4.6,5.6,u));
  cam(X,800,520,1.18);
- const bx8=430+ss(0,2.8,u)*190,ba=.22*Math.sin(u*1.15)-.04;
+ const wk4=jalan(u,0,2.8),bx8=430+wk4.d*68,ba=.22*Math.sin(u*1.15)-.04;
  bay(bx8,858,60,.4);
- fig(BIMA,bx8,856,.66,{ph:u*TAU/1.5,am:u<2.8?.55:0,lean:.04,
-  gaya:[[0,'sorot'],[3.4,'dengar'],[5.2,'kaget']],
-  hold:(c,hx,hy)=>senter(c,hx+16,hy-3,ba)},BADAN.bima,'#b8d8ce');
- sorot(X,bx8+104,856-232,ba+.05,640,.17,.42);
- brankar(1500-u*60,930,1.3,.35);
+ fig(BIMA,bx8,856,.66,{ph:wk4.d*TAU/1.5,am:.55*wk4.v,lean:.04,gaya:'sorot',
+  hold:senterSorot(ba)},BADAN.bima,'#b8d8ce');
  cap('Di dalam tidak ada pasien.',.7,3.0);
  cap('Cuma ranjang rapi, dan gelas air',3.2,5.2);
  cap('yang bergerak sendiri.',5.4,6.8)});
@@ -280,9 +286,8 @@ scene('ngesot',6.5,{bgm:'stop',amb:'malam',alas:['tetes'],
  mata(gx+218*gs,gy-239*gs,gs,ss(2.2,3,u));
  const bx=620-ss(2.4,4.6,u)*130;
  bay(bx,858,60,.4);
- fig(BIMA,bx,856,.66,{lean:-.06-ss(2.4,4.6,u)*.07,gaya:[[0,'dengar'],[2.2,'kaget'],[3.1,'tolak']],
-  hold:(c,hx,hy)=>senter(c,hx+16,hy-3,.2)},BADAN.bima,'#b8d8ce');
- sorot(X,bx+100,856-224,.16+ss(3.4,5,u)*.35,520,.16,.36);
+ fig(BIMA,bx,856,.66,{lean:-.06-ss(2.4,4.6,u)*.07,gaya:'sorot',
+  hold:senterSorot(.16+ss(3.4,5,u)*.4)},BADAN.bima,'#b8d8ce');
  cap('Di bawah ranjang, ada rambut panjang',.6,3.0);
  cap('menyentuh lantai.',3.1,4.4);
  cap('Lalu dia merangkak keluar. Menghadapku.',4.6,6.3)});
@@ -300,8 +305,7 @@ scene('lari',6,{bgm:'kejar',bgmv:.55,amb:'malam',alas:['listrik'],run:1,
    brankar(x+780-((u*560)%1050),912,1.35,.85);
    bay(x-120+shx,858,62,.45);
    fig(BIMA,x-120+shx,856-shy,.62,{flip:1,ph,am:1.45,lean:.18,gaya:'lari',
-    hold:(c,hx,hy)=>senter(c,hx+16,hy-3,-.2)},BADAN.bima);
-   sorot(X,x-220+shx,856-218-shy,Math.PI-.08,520,.16,.34)}});
+    hold:senterSorot(-.15)},BADAN.bima)}});
  cap('Aku lari. Di belakangku,',.6,2.6);
  cap('suara kuku menyeret lantai.',2.7,4.4);
  cap('Tidak cepat. Tapi tidak berhenti.',4.5,5.9)});
@@ -324,11 +328,12 @@ scene('ruangperawat',7.5,{bgm:'duka',bgmv:.5,amb:'malam',alas:['jam']},u=>{perfN
 
 // 12 — pagi, pulang, kupikir selesai
 scene('pagi',6,{bgm:'lega',bgmv:.55,amb:'none',birds:.6,fadeIn:.6},u=>{perfNow=u*1000;
- gangBG(u,950+u*72,1.45,560);wash('#f0b890',.16);
+ gangBG(u,1150,1.45,560);wash('#f0b890',.16);
  cam(X,800,560,1.45);
- bay(640,858,60,.35);bay(1030,858,54,.35);
- const ph=u*TAU/1.35;
- fig(BIMA,640,856,.6,{ph,am:.55,gaya:'tas',bag:'#33406a'},BADAN.bima,'#e8d8c0','#ffe0b0');
+ const wk5=jalan(u,0,5.4),bx9=470+wk5.d*64;
+ bay(bx9,858,60,.35);bay(1030,858,54,.35);
+ const ph=wk5.d*TAU/1.35;
+ fig(BIMA,bx9,856,.6,{ph,am:.55*wk5.v,gaya:'tas',bag:'#33406a'},BADAN.bima,'#e8d8c0','#ffe0b0');
  fig(SARI,1030,856,.58,{flip:1,gaya:'lambai'},BADAN.sari,'#e8d8c0','#ffe0b0');
  cap('Pagi itu aku pulang.',.7,2.6);
  cap('Kupikir selesai.',2.8,4.2);
