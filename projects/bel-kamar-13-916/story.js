@@ -318,9 +318,9 @@ scene('pos',8,{bgm:'stop',amb:'malam',alas:['jam','listrik'],
  const cm=()=>cam(X,800,470,.95),a=ss(4.8,6.2,u);
  ruang('kos',u,{rain:0,lamp:.6,cam:cm,behind:()=>{cm();
   X.fillStyle='#081826';X.fillRect(1082,215,326,340);
-  if(a){lit(X,c=>ngesot(c,{x:1120,y:640,s:.72,t:u,eyes:ss(5.6,6.4,u),reach:.4}),
+  if(a){lit(X,c=>ngesot(c,{x:1040,y:640,s:.72,t:u,eyes:ss(5.6,6.4,u),reach:.4}),
    {tint:()=>'#7fa8a2',rim:'#c8f4f6',rx:3,ry:2,ra:.6,a:a*.95});
-   mata(1120+218*.72,640-239*.72,.72,ss(5.6,6.4,u))}}});
+   mata(1040+218*.72,640-239*.72,.72,ss(5.6,6.4,u))}}});
  cam(X,800,470,.95);
  // desk + service bell
  X.fillStyle='#3a2a1c';X.fillRect(760,742,420,26);X.fillRect(790,768,24,96);X.fillRect(1126,768,24,96);
