@@ -72,23 +72,114 @@ const desa=(u,o={})=>{perfNow=u*1000;skyBG((o.pan||0)+u*2,452,.84);cam(X,800,505
  mist(u,660,.30)};
 const lentera=(x,y,u,r=200)=>{glow(X,x,y,r,'255,180,80',.82);glow(X,x,y+86,r*.55,'255,170,70',.32)};
 
+
+// ---- cinematic foreground: blurred near-camera layers that occlude the frame edges.
+// They drift opposite the camera pan (parallax) and sway slightly, like the reference.
+const fgShift=(u,k=1)=>-(V.fx-640)*.15*k+Math.sin(u*.7)*5;
+function fgBambu(u,a=.75){X.save();X.setTransform(1,0,0,1,0,0);X.filter='blur(7px)';X.globalAlpha=a;const o=fgShift(u);
+ for(const[x,w,lean]of[[-52,56,-30],[42,34,-16],[688,44,22],[760,64,40]]){
+  X.fillStyle='#031314';X.beginPath();X.moveTo(x+o,1340);
+  X.quadraticCurveTo(x+o+lean*.4,640,x+o+lean,-80);X.lineTo(x+o+lean+w,-80);
+  X.quadraticCurveTo(x+o+w+lean*.4,640,x+o+w,1340);X.closePath();X.fill();
+  X.strokeStyle='rgba(120,220,195,.15)';X.lineWidth=3;
+  for(let y=110;y<1300;y+=175){const t=1-y/1420;X.beginPath();X.moveTo(x+o+lean*t,y);X.lineTo(x+o+w+lean*t,y-8);X.stroke()}}
+ X.fillStyle='#04201d';
+ for(let i=0;i<18;i++){const sd=i<9?-1:1,x=360+sd*(295+((i*47)%155))+o*.6,y=14+((i*61)%215);
+  X.save();X.translate(x,y);X.rotate(sd*(.55+((i*29)%50)/90));
+  X.beginPath();X.ellipse(sd*76,0,88,13,0,0,TAU);X.fill();X.restore()}
+ X.restore()}
+function fgDaun(u,a=.55){X.save();X.setTransform(1,0,0,1,0,0);X.filter='blur(8px)';X.globalAlpha=a;const o=fgShift(u,.8);
+ X.fillStyle='#041a18';
+ for(let i=0;i<22;i++){const sd=i<11?-1:1,x=360+sd*(250+((i*53)%190))+o*.7,y=-30+((i*67)%240);
+  X.save();X.translate(x,y);X.rotate(sd*(.4+((i*31)%60)/80));
+  X.beginPath();X.ellipse(sd*70,0,96,17,0,0,TAU);X.fill();X.restore()}
+ X.strokeStyle='rgba(8,34,32,.9)';X.lineWidth=5;X.lineCap='round';
+ for(let i=0;i<7;i++){const x=40+i*108+o+Math.sin(u*.8+i*1.7)*7,len=150+((i*83)%190);
+  X.beginPath();X.moveTo(x,-10);X.quadraticCurveTo(x+Math.sin(u*.6+i)*10,len*.55,x+Math.sin(u*.8+i*1.7)*14,len);X.stroke()}
+ X.restore()}
+function fgKayu(u,a=.8){X.save();X.setTransform(1,0,0,1,0,0);X.filter='blur(6px)';X.globalAlpha=a;const o=fgShift(u,.9);
+ for(const x of[-78,696]){X.fillStyle=lin(X,x+o,0,x+o+104,0,[0,'#0d0705'],[.75,'#241407'],[1,'#070403']);
+  X.fillRect(x+o,-40,104,1360);
+  X.strokeStyle='rgba(255,190,110,.13)';X.lineWidth=3;
+  for(let i=0;i<4;i++){X.beginPath();X.moveTo(x+o+18+i*24,-20);X.lineTo(x+o+14+i*24,1300);X.stroke()}}
+ X.fillStyle='#120a05';X.fillRect(-40,-46,800,96);
+ X.fillStyle='rgba(255,190,110,.10)';X.fillRect(-40,44,800,5);X.restore()}
+function fgJendela(u,a=.88){X.save();X.setTransform(1,0,0,1,0,0);X.filter='blur(5px)';X.globalAlpha=a;const o=fgShift(u,.7);
+ X.fillStyle='#0e0805';
+ X.fillRect(-30+o,-30,74,1340);X.fillRect(676+o,-30,74,1340);
+ X.fillRect(-30,-34,780,74);X.fillRect(-30,1018,780,30);
+ X.fillRect(112+o,-20,17,1060);X.fillRect(591+o,-20,17,1060);
+ X.strokeStyle='rgba(255,190,110,.14)';X.lineWidth=3;
+ X.beginPath();X.moveTo(44+o,0);X.lineTo(44+o,1040);X.moveTo(676+o,0);X.lineTo(676+o,1040);X.stroke();
+ X.restore()}
+function fgRambut(u,a=.4){X.save();X.setTransform(1,0,0,1,0,0);X.filter='blur(8px)';X.globalAlpha=a;
+ X.strokeStyle='#020202';X.lineCap='round';
+ for(let i=0;i<26;i++){const sd=i<13?-1:1,x=360+sd*(315+((i*37)%95)),len=260+((i*97)%420),sw=Math.sin(u*.9+i*1.3)*16;
+  X.lineWidth=7+((i*13)%9);X.beginPath();X.moveTo(x,-30);
+  X.quadraticCurveTo(x-sd*36+sw,len*.5,x-sd*58+sw*1.6,len);X.stroke()}
+ X.restore()}
+
 Object.assign(CAMS,{
- wide:[[0,2.9,[1.0,640,330],[1.45,430,400],'soft',0],[2.9,5.8,[1.15,650,350],[1.55,470,430],'soft',.4]],
- pos:[[0,3.3,[1.05,640,380],[1.45,390,350],'soft',.3],[3.3,6.5,[1.65,860,320],[1.45,820,360],'io',.5]],
- peringatan:[[0,3.6,[1.55,390,330],[1.75,390,300],'soft',.4],[3.6,5.8,[1.05,640,380],[1.25,660,370],'io',.2],[5.8,7.3,[1.7,850,310],[1.9,850,290],'out',.5]],
- beringin:[[0,3.4,[1.35,760,520],[1.6,900,250],'io',0],[3.4,7.2,[1.05,640,390],[1.5,760,330],'soft',.3]],
- ronda:[[0,3,[1.25,380,360],[1.5,560,340],'io',.3],[3,5.9,[1.5,560,340],[1.75,620,380],'soft',.4]],
- panggilan:[[0,3.9,[1.35,480,350],[1.55,980,320],'io',0],[3.9,6.7,[1.55,980,320],[1.85,500,330],'soft',.5]],
- menyahut:[[0,3.9,[1.65,470,340],[1.45,650,360],'soft',0],[3.9,7.3,[1.45,650,360],[1.2,760,390],'io',.4]],
- kebun:[[0,3.2,[1.3,500,370],[1.5,760,350],'soft',.3],[3.2,6.2,[1.5,760,350],[1.7,900,330],'io',0]],
- berdiri:[[0,2.8,[1.05,680,400],[1.35,820,350],'soft',0],[2.8,5.5,[1.35,820,350,0],[1.55,500,360,.02],'out',.3]],
- kejar:[[0,2.6,[1.35,820,370,0],[1.55,620,350,-.03],'soft',.4],[2.6,5.3,[1.7,520,330,.03],[1.25,520,380,0],'io',.4]],
- aman:[[0,3.7,[1.45,470,350],[1.65,520,330],'soft',.4],[3.7,7.1,[1.7,850,320],[1.45,800,360],'io',.3]],
- pagi:[[0,3.6,[1.5,430,340],[1.1,640,380],'io',0],[3.6,6.3,[1.65,850,320],[1.5,820,350],'soft',.4],[6.3,9.4,[1.5,820,350],[1.15,640,385],'io',.2]],
- kunci:[[0,3.9,[1.2,560,380],[1.65,560,340],'soft',.3],[3.9,7.6,[1.65,560,340],[1.4,760,330],'soft',.5]],
- teras:[[0,4.4,[1.45,560,350],[1.7,560,330],'soft',.3],[4.4,8.3,[1.7,560,330],[1.45,820,320],'io',0]],
- muka:[[.35,2.75,[1.05,640,360,-.015],[1.5,640,390,.035],'soft',0]],
- judul:[[0,4.6,[1.25,700,400],[1,640,360],'out',0]]});
+ // cinematic shot list: wide -> medium -> insert/close -> extreme close;
+ // every move is motivated (follow gaze/action, reveal, or dread push-in)
+ wide:[[0,2.3,[1.02,560,310],[1.28,500,350],'cine',.3],
+       [2.3,4.0,u=>[1.75,300+u*47,430],u=>[1.95,300+u*47,415],'cine',1.4],
+       [4.0,5.8,u=>[2.45,365+u*47,475],u=>[2.2,365+u*47,455],'soft',2.2]],
+ pos:[[0,2.6,[1.08,640,370],[1.3,520,360],'cine',.4],
+      [2.6,4.5,[1.75,400,400],[1.95,410,385],'cine',1.5],
+      [4.5,5.7,[2.05,855,390],[2.25,850,375],'soft',1.8],
+      [5.7,6.5,[2.5,800,465],[2.75,800,455],'out',2.4]],
+ peringatan:[[0,2.1,[1.85,400,400],[2.05,400,385],'cine',1.6],
+      [2.1,3.6,[2.45,495,430],[2.6,500,420],'soft',2.4],
+      [3.6,5.2,[1.12,650,380],[1.3,680,365],'cine',.5],
+      [5.2,6.3,[2.2,850,385],[2.4,850,370],'soft',1.9],
+      [6.3,7.3,[2.8,1140,330],[3.0,1145,325],'cine',.6]],
+ beringin:[[0,2.6,[1.35,500,430],[1.55,560,400],'cine',.9],
+      [2.6,4.8,[1.25,760,600],[1.8,960,190],'cine',.5],
+      [4.8,5.6,[1.9,560,390],[2.05,575,380],'out',1.6],
+      [5.6,7.2,[2.3,965,165],[2.7,965,145],'cine',.7]],
+ ronda:[[0,2.5,u=>[1.65,360+u*53,430],u=>[1.85,360+u*53,415],'cine',1.4],
+      [2.5,4.35,u=>[2.35,430+u*53,560],u=>[2.5,430+u*53,540],'soft',2.3],
+      [4.35,5.0,[1.15,700,390],[1.3,720,380],'cine',.5],
+      [5.0,5.9,[2.3,560,395],[2.55,560,380],'cine',1.9]],
+ panggilan:[[0,2.3,[1.7,490,410],[1.9,500,395],'cine',1.5],
+      [2.3,4.0,[1.55,560,400],[1.85,880,330],'cine',.6],
+      [4.0,5.5,[2.35,490,390],[2.6,490,375],'soft',2.0],
+      [5.5,6.7,[2.45,1100,190],[2.7,1110,170],'cine',.7]],
+ menyahut:[[0,1.7,[2.2,440,395],[2.4,440,380],'soft',1.9],
+      [1.7,3.3,[1.85,500,410],[1.65,650,400],'cine',1.1],
+      [3.3,5.6,u=>[1.75,440+300*ss(4.3,7,u),430],u=>[1.9,440+300*ss(4.3,7,u),415],'cine',1.4],
+      [5.6,7.3,u=>[1.85,440+300*ss(4.3,7,u),420],[1.05,760,390],'cine',.6]],
+ kebun:[[0,2.7,[1.6,480,430],[1.85,560,410],'cine',1.2],
+      [2.7,4.3,[2.4,545,460],[2.6,550,445],'soft',2.3],
+      [4.3,5.2,[1.7,700,380],[2.0,950,300],'out',.6],
+      [5.2,6.2,[2.45,480,390],[2.65,480,375],'soft',2.0]],
+ berdiri:[[0,2.8,[1.55,875,650],[1.95,875,190],'cine',.6],
+      [2.8,4.0,[2.35,430,395],[2.55,415,380],'out',1.9],
+      [4.0,5.5,[2.1,875,260],[1.65,700,390],'cine',.8]],
+ kejar:[[0,2.9,u=>[1.75,850-u*75,430],u=>[1.9,850-u*75,415],'lin',1.2],
+      [2.9,4.45,[1.9,430,410],[2.15,360,395],'cine',1.5],
+      [4.45,5.3,[2.3,470,680],[2.5,450,665],'out',2.4]],
+ aman:[[0,2.7,[2.15,830,420],[2.35,830,405],'soft',1.8],
+      [2.7,4.0,[1.8,440,400],[1.95,445,390],'cine',1.6],
+      [4.0,5.5,[2.05,445,390],[2.35,450,375],'cine',1.9],
+      [5.5,7.1,[2.5,830,390],[2.7,830,375],'soft',2.0]],
+ pagi:[[0,2.1,[1.05,640,360],[1.25,580,370],'cine',.3],
+      [2.1,3.8,[1.8,430,405],[1.95,435,395],'cine',1.3],
+      [3.8,5.5,[2.1,830,400],[2.3,830,390],'soft',1.6],
+      [5.5,7.0,[1.35,640,390],[1.55,640,380],'cine',.8],
+      [7.0,9.4,[2.35,830,395],[1.1,640,385],'cine',.9]],
+ kunci:[[0,2.1,[2.45,390,390],[2.65,385,380],'cine',2.0],
+      [2.1,3.9,[1.75,530,430],[1.95,530,415],'cine',1.4],
+      [3.9,5.2,[2.2,1080,330],[2.4,1090,320],'soft',.8],
+      [5.2,7.6,[2.35,530,395],[2.65,530,380],'cine',1.9]],
+ teras:[[0,1.8,[2.3,1085,330],[2.5,1090,320],'cine',.8],
+      [1.8,3.8,[2.35,530,395],[2.6,530,380],'soft',1.9],
+      [3.8,5.6,[2.0,620,380],[2.25,950,300],'cine',.9],
+      [5.6,7.0,[2.65,530,385],[2.85,530,370],'cine',2.1],
+      [7.0,8.3,[2.6,930,260],[2.8,935,245],'cine',.8]],
+ muka:[[.35,2.75,[1.35,640,620,-.02],[2.35,640,300,.03],'cine',0]],
+ judul:[[0,4.6,[1.45,760,330],[1.05,640,360],'cine',.5]]});
 
 // 1 — desa, beringin, kebun bambu
 scene('wide',5.8,{bgm:'mistis',bgmv:.55,amb:'malam',alas:['jangkrik','angin'],efek:{burung_hantu:[4.9]},fadeIn:.9},u=>{
@@ -96,7 +187,8 @@ scene('wide',5.8,{bgm:'mistis',bgmv:.55,amb:'malam',alas:['jangkrik','angin'],ef
  const bx=430+u*46,ph=u*TAU/1.3;bay(bx,860,58);
  fig(DIMAS,bx,858,.72,{ph,am:.75,lean:.04,h1:[76,-330],p1:'fist',h2:[-24,-282],hold:c=>lantern(c,88,-330,u,Math.sin(ph)*.14)});
  lentera(bx+64,858-238,u,190);
- cap('Di kampung kami,',.7,2.3,96);cap('kebun bambu itu tidak',2.4,3.9,96);cap('pernah benar-benar sepi.',4.0,5.55,96)});
+ cap('Di kampung kami,',.7,2.3,96);cap('kebun bambu itu tidak',2.4,3.9,96);fgDaun(u,.5);
+ cap('pernah benar-benar sepi.',4.0,5.55,96)});
 
 // 2 — pos ronda, Rian asli bicara
 scene('pos',6.5,{bgmv:.5,amb:'malam',alas:['jangkrik','angin'],efek:{kentongan:[5.9]}},u=>{
@@ -106,6 +198,7 @@ scene('pos',6.5,{bgmv:.5,amb:'malam',alas:['jangkrik','angin'],efek:{kentongan:[
  fig(DIMAS,1010,858,.8,{flip:1,head:-.02,h1:[70,-318],p1:'fist',h2:[-26,-285],hold:c=>lantern(c,82,-318,u,.06)});
  lentera(1010-66,858-255,u,230);glow(X,800,560,260,'255,180,80',.35);
  cap('Sore itu Rian mengingatkanku,',.5,2.6,96);cap('malam ini giliranku ronda.',2.7,4.5,96);
+ fgKayu(u,.75);
  cap('Jangan tidur duluan, kataku.',4.6,6.35,96)});
 
 // 3 — Mbah memberi aturan
@@ -115,9 +208,10 @@ scene('peringatan',7.3,{bgm:'sinden',bgmv:.5,amb:'malam',alas:['jangkrik','angin
  fig(MBAH,560,858,.82,{head:.05,h1:[96,-360+Math.sin(u*1.7)*8],p1:'open',a1:-1.1,h2:[30,-300]});
  fig(DIMAS,1005,858,.8,{flip:1,head:.06-ss(5.8,6.2,u)*.1,h1:[64,-300],p1:'open',h2:[-26,-285],hold:c=>lantern(c,76,-300,u,.05)});
  lentera(1005-60,858-240,u,215);
- const a=ss(6.3,7.1,u);if(a)mata(1335,392,.62,a*.8);
+ const a=ss(6.3,7.1,u);if(a)mata(1290,430,.85,a*.9);
  cap('Mbah menatapku lama.',.5,2.0,96);cap('Pesannya cuma satu.',2.1,3.6,96);
- cap('Kalau ada yang memanggil',3.7,5.2,96);cap('dari kebun... jangan menyahut.',5.3,7.1,96)});
+ cap('Kalau ada yang memanggil',3.7,5.2,96);fgKayu(u,.65);
+ cap('dari kebun... jangan menyahut.',5.3,7.1,96)});
 
 // 4 — beringin; sesuatu duduk di cabang
 scene('beringin',7.2,{bgmv:.5,amb:'malam',alas:['jangkrik','angin'],efek:{derit:[5.6]}},u=>{
@@ -131,7 +225,8 @@ scene('beringin',7.2,{bgmv:.5,amb:'malam',alas:['jangkrik','angin'],efek:{derit:
  fig(DIMAS,760,858,.76,{head:-.16,h1:[70,-318],p1:'fist',h2:[-26,-285],hold:c=>lantern(c,82,-318,u,.05)});
  lentera(760+62,858-242,u,205);
  cap('Yang di beringin itu',.5,2.0,96);cap('bisa meniru suara orang,',2.1,3.9,96);
- cap('kata Mbah. Dan Mbah',4.0,5.5,96);cap('tidak pernah bercanda.',5.6,7.0,96)});
+ cap('kata Mbah. Dan Mbah',4.0,5.5,96);fgDaun(u,.65);
+ cap('tidak pernah bercanda.',5.6,7.0,96)});
 
 // 5 — ronda sendiri; jangkrik berhenti
 scene('ronda',5.9,{bgm:'sunyi',bgmv:.5,amb:'malam',alas:['jangkrik','angin'],
@@ -145,6 +240,7 @@ scene('ronda',5.9,{bgm:'sunyi',bgmv:.5,amb:'malam',alas:['jangkrik','angin'],
  if(u>4.35){X.strokeStyle='rgba(190,235,220,.5)';X.lineWidth=3;X.lineCap='round';
   for(let i=0;i<5;i++){X.beginPath();X.moveTo(1210+i*16,806);X.lineTo(1188+i*24,742-i*9);X.stroke()}}
  cap('Jam sebelas malam...',.6,2.4,96);cap('jangkriknya tiba-tiba berhenti.',2.5,4.4,96);
+ fgBambu(u,.62);
  cap('Semua sunyi.',4.5,5.75,96)});
 
 // 6 — suara Rian dari kebun (mimik)
@@ -155,12 +251,15 @@ scene('panggilan',6.7,{bgmv:.42,amb:'malam',alas:['angin'],efek:{napas:[3.95],de
  if(a){lit(X,c=>genderuwo(c,{x:1265,y:612,s:.6,t:u,crouch:.9,eyes:ss(5.6,6.3,u)}),
    {tint:()=>'#54746e',rim:'#b6eef2',rx:3,ry:2,ra:.45,a:a*.9});
   mata(1265,612-672*.6,.6,ss(5.6,6.3,u)*.85)}
+ if(a){X.save();X.filter='blur(16px)';X.fillStyle=`rgba(2,8,8,${.5*a})`;
+  X.beginPath();X.ellipse(1265,470,150,285,0,0,TAU);X.fill();X.restore()}
  bay(650,860,62);
  fig(DIMAS,650,858,.82,{head:-.08+ss(3.9,4.3,u)*.04,lean:.02,
   h1:[84,-338],p1:'fist',h2:[-30,-286],hold:c=>lantern(c,96,-338,u,.08)});
  lentera(650+69,858-277,u,240);
  cap('Dari gelap itu,',.8,2.2,96);cap('suara Rian memanggilku.',2.3,4.0,96);
- cap('Dim... tolong...',4.1,5.4,96);cap('kakiku terkilir.',5.5,6.5,96)});
+ cap('Dim... tolong...',4.1,5.4,96);fgBambu(u,.8);
+ cap('kakiku terkilir.',5.5,6.5,96)});
 
 // 7 — Dimas menyahut dan masuk (salah, karena kasihan)
 scene('menyahut',7.3,{bgm:'teror',bgmv:.45,amb:'malam',alas:['angin'],
@@ -174,6 +273,7 @@ scene('menyahut',7.3,{bgm:'teror',bgmv:.45,amb:'malam',alas:['angin'],
  bambu(1470,880,1.25,5,23,1);
  cap('Aku menyahut.',.4,1.6,96);cap('Rian, kamu di mana?',1.7,3.2,96);
  cap('Di dalam kebun, katanya.',3.3,4.9,96);cap('Cepat... sakit sekali.',5.0,6.2,96);
+ fgBambu(u,.85);
  cap('Dan aku masuk.',6.3,7.1,96)});
 
 // 8 — di dalam kebun, tidak ada Rian
@@ -191,6 +291,7 @@ scene('kebun',6.2,{bgmv:.4,amb:'malam',alas:['angin'],efek:{napas:[4.35],derit:[
  lentera(640+(turn>.5?66:-66),858-267,u,230);
  mist(u,680,.4);
  cap('Di dalam kebun...',1.0,2.6,96);cap('tidak ada siapa-siapa.',2.7,4.3,96);
+ fgBambu(u,.9);
  cap('Rian? Kok kosong?',4.4,5.75,96)});
 
 // 9 — ia berdiri; musik berhenti
@@ -208,6 +309,7 @@ scene('berdiri',5.5,{bgm:'stop',amb:'malam',alas:['angin'],foot:[3.05,4.25],
   head:-.14,h1:[70,-320],p1:'open',a1:-.8,h2:[-40,-290],hold:c=>lantern(c,82,-320,u,.22)});
  lentera(bx+(u>4.55?-56:56),858-256,u,215);
  mist(u,690,.36);
+ fgBambu(u,.75);fgRambut(u,.35);
  cap('Itu... bukan Rian!',3.4,5.2,96)});
 
 // 10 — lari ke pos; Mbah berteriak
@@ -226,7 +328,8 @@ scene('kejar',5.3,{bgm:'kejar',bgmv:.55,amb:'malam',alas:['angin'],run:1,
  lentera(bx-84,858-269,u,220);
  bay(430,860,60);
  fig(MBAH,430,858,.8,{head:-.04,h1:[112,-398],p1:'open',a1:-1.2,h2:[24,-300]});
- cap('Suara Mbah berteriak dari pos.',.6,2.8,96);cap('Jangan menoleh! Lari!',2.9,4.5,96)});
+ cap('Suara Mbah berteriak dari pos.',.6,2.8,96);fgBambu(u,.7);
+ cap('Jangan menoleh! Lari!',2.9,4.5,96)});
 
 // 11 — aman di pos; kalimat yang membalikkan
 scene('aman',7.1,{bgm:'lega',bgmv:.5,amb:'malam',alas:['jangkrik','angin'],efek:{kentongan:[.35]}},u=>{
@@ -238,7 +341,8 @@ scene('aman',7.1,{bgm:'lega',bgmv:.5,amb:'malam',alas:['jangkrik','angin'],efek:
   hold:c=>lantern(c,70,-286,u,.16)});
  lentera(985-46,858-229,u,205);glow(X,800,560,250,'255,180,80',.32);
  cap('Di pos, kuceritakan semuanya.',.5,2.7,96);cap('Mbah diam.',2.8,3.9,96);
- cap('Rian sudah pulang',4.0,5.4,96);cap('sejak maghrib, Dim.',5.5,6.9,96)});
+ cap('Rian sudah pulang',4.0,5.4,96);fgKayu(u,.7);
+ cap('sejak maghrib, Dim.',5.5,6.9,96)});
 
 // 12 — pagi; Rian asli
 scene('pagi',9.4,{bgm:'lega',bgmv:.55,amb:'none',birds:.6,fadeIn:.6},u=>{
@@ -249,6 +353,7 @@ scene('pagi',9.4,{bgm:'lega',bgmv:.55,amb:'none',birds:.6,fadeIn:.6},u=>{
  fig(DIMAS,985,858,.8,{flip:1,head:.1,h1:[62,-302],p1:'open',h2:[-28,-282]});
  cap('Paginya Rian datang.',.5,2.0,96);cap('Mukamu pucat, katanya.',2.1,3.7,96);
  cap('Semalam kamu ke kebun?',3.8,5.4,96);cap('tanyaku. Enggak.',5.5,6.9,96);
+ fgDaun(u,.35);
  cap('Aku tidur di rumah.',7.0,8.65,96)});
 
 // 13 — malam berikutnya, mengunci pintu
@@ -260,7 +365,8 @@ scene('kunci',7.6,{bgm:'sunyi',bgmv:.5,amb:'malam',alas:['jam','jangkrik'],efek:
  fig(DIMAS,690,854,.94,{flip:1,head:.05,h1:[96,-372+lock*22],p1:'fist',h2:[-30,-292]},1);
  motes(X,u,420,220,760,460);
  cap('Malam berikutnya,',.6,2.0,96);cap('kukunci semua pintu.',2.1,3.8,96);
- cap('Sudah kukunci.',3.9,5.1,96);cap('Semua... sudah kukunci.',5.2,6.75,96)});
+ cap('Sudah kukunci.',3.9,5.1,96);fgJendela(u,.8);
+ cap('Semua... sudah kukunci.',5.2,6.75,96)});
 
 // 14 — suara Dimas sendiri dari teras
 scene('teras',8.3,{bgm:'stop',amb:'malam',alas:['angin'],foot:[4.95,5.75,6.55],
@@ -268,16 +374,19 @@ scene('teras',8.3,{bgm:'stop',amb:'malam',alas:['angin'],foot:[4.95,5.75,6.55],
  const cm=()=>cam(X,800,470,.92),a=ss(4.6,6.0,u);
  ruang('bambu',u,{rain:0,lamp:.78,cam:cm,behind:()=>{cm();beringin(1180,884,.74,u);
    if(a){lit(X,c=>genderuwo(c,{x:1120,y:884,s:.82,t:u,crouch:.28,eyes:ss(5.2,6.0,u)}),
-     {tint:()=>'#54746e',rim:'#b6eef2',rx:3,ry:2,ra:.5,a:a*.97});
-    mata(1120,884-712*.82,.82,ss(5.2,6.0,u))}}});
+     {tint:()=>'#6d8d84',rim:'#c8f4f6',rx:3,ry:2,ra:.85,a:a*.97});
+    mata(1120,884-712*.82,1.3,ss(5.2,6.0,u))}}});
  cam(X,800,470,.92);bay(690,856,72,.45);
+ if(a){X.save();X.filter='blur(18px)';X.fillStyle=`rgba(2,6,8,${.34*a})`;
+  X.beginPath();X.ellipse(960,440,110+80*a,230+80*a,0,0,TAU);X.fill();X.restore()}
  const freeze=ss(1.2,1.7,u);
  fig(DIMAS,690,854,.94,{head:-.04-freeze*.05,lean:-.03*freeze,
   h1:[74,-330-freeze*34],p1:'open',a1:-.9,h2:[-42,-292]},1);
  motes(X,u,420,220,700,460);
  cap('Suaraku sendiri memanggil',.8,2.6,96);cap('dari teras.',2.7,3.7,96);
  cap('Mbah... ini Dimas.',3.8,5.55,96);
- cap('Tapi aku...',5.75,6.9,96);cap('ada di dalam.',7.0,8.15,96)});
+ cap('Tapi aku...',5.75,6.9,96);fgJendela(u,.9);
+ cap('ada di dalam.',7.0,8.15,96)});
 
 // 15 — hitam, lalu wajahnya
 scene('muka',2.75,{amb:'none',efek:{napas:[.5],sengat:[.38]}},u=>{
@@ -286,10 +395,10 @@ scene('muka',2.75,{amb:'none',efek:{napas:[.5],sengat:[.38]}},u=>{
   lit(X,c=>genderuwo(c,{x:640,y:1206,s:1.28,t:u*.7,reach:.35,eyes:k}),
    {tint:()=>'#7d9a92',rim:'#c8f4f6',rx:3,ry:2,ra:.7,a:k});
   mata(640,1206-718*1.28,1.28,k);
-  wash('#000',Math.max(0,1-k)*.9+ss(2.45,2.75,u)*.85)}});
+  wash('#000',Math.max(0,1-k)*.9+ss(2.45,2.75,u)*.85);fgRambut(u,.5)}});
 
 // 16 — judul
 scene('judul',4.6,{bgm:'mistis',bgmv:.8,amb:'malam',alas:['jangkrik','angin'],bell:[.5]},u=>{
  desa(u,{treeX:1120,treeS:1.05,bambuX:210,bambuN:8});
- wash('#03060f',.46);
+ wash('#03060f',.46);fgDaun(u,.45);
  wash('#000',Math.max(1-ss(0,.8,u),ss(3.9,4.55,u)))});
