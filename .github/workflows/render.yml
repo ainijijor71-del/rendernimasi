@@ -1,0 +1,49 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: "Project folder under projects/"
+        required: true
+        default: "yang-menyahut"
+      scenes:
+        description: "Optional space-separated scene names (empty = all)"
+        required: false
+        default: ""
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install fonts (same families as local render)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-open-sans fonts-anonymous-pro fonts-texgyre
+          fc-cache -f
+          fc-list | grep -iE "open sans|anonymous|bonum" | head
+      - name: Cache Playwright Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-1.66.1-chromium
+      - name: Install Playwright (pinned to local version)
+        run: |
+          pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+      - name: Render scenes (worker ${{ matrix.worker }} of 4)
+        working-directory: projects/${{ inputs.project }}
+        run: python render.py ${{ matrix.worker }} 4 ${{ inputs.scenes }}
+      - name: Upload segments
+        uses: actions/upload-artifact@v4
+        with:
+          name: seg-${{ inputs.project }}-${{ matrix.worker }}
+          path: projects/${{ inputs.project }}/seg/*.mp4
+          if-no-files-found: ignore
+          retention-days: 7
