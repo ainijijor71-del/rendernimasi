@@ -84,7 +84,7 @@ function fgSprite(key,blur,draw){if(FG[key])return FG[key];
 function fgDraw(key,u,a,k){X.save();X.setTransform(1,0,0,1,0,0);X.globalAlpha=a;
  X.drawImage(FG[key],-80+fgShift(u,k),-40);X.restore()}
 function fgBambu(u,a=.75){fgSprite('bambu',7,c=>{
- for(const[x,w,lean]of[[-52,56,-30],[42,34,-16],[688,44,22],[760,64,40]]){
+ for(const[x,w,lean]of[[-72,46,-30],[14,24,-14],[702,32,20],[770,54,38]]){
   c.fillStyle='#031314';c.beginPath();c.moveTo(x,1340);
   c.quadraticCurveTo(x+lean*.4,640,x+lean,-80);c.lineTo(x+lean+w,-80);
   c.quadraticCurveTo(x+w+lean*.4,640,x+w,1340);c.closePath();c.fill();
@@ -94,7 +94,7 @@ function fgBambu(u,a=.75){fgSprite('bambu',7,c=>{
  for(let i=0;i<18;i++){const sd=i<9?-1:1,x=360+sd*(295+((i*47)%155)),y=14+((i*61)%215);
   c.save();c.translate(x,y);c.rotate(sd*(.55+((i*29)%50)/90));
   c.beginPath();c.ellipse(sd*76,0,88,13,0,0,TAU);c.fill();c.restore()}});
- fgDraw('bambu',u,a,1)}
+ fgDraw('bambu',u,a*.58,1)}
 function fgDaun(u,a=.55){fgSprite('daun',8,c=>{
  c.fillStyle='#041a18';
  for(let i=0;i<22;i++){const sd=i<11?-1:1,x=360+sd*(250+((i*53)%190)),y=-30+((i*67)%240);
@@ -103,23 +103,21 @@ function fgDaun(u,a=.55){fgSprite('daun',8,c=>{
  c.strokeStyle='rgba(8,34,32,.9)';c.lineWidth=5;c.lineCap='round';
  for(let i=0;i<7;i++){const x=40+i*108,len=150+((i*83)%190);
   c.beginPath();c.moveTo(x,-10);c.quadraticCurveTo(x+6,len*.55,x+12,len);c.stroke()}});
- fgDraw('daun',u,a,.8)}
+ fgDraw('daun',u,a*.8,.8)}
 function fgKayu(u,a=.8){fgSprite('kayu',6,c=>{
- for(const x of[-78,696]){c.fillStyle=lin(c,x,0,x+104,0,[0,'#0d0705'],[.75,'#241407'],[1,'#070403']);
-  c.fillRect(x,-40,104,1360);
+ for(const x of[-60,708]){c.fillStyle=lin(c,x,0,x+72,0,[0,'#0d0705'],[.75,'#241407'],[1,'#070403']);
+  c.fillRect(x,-40,72,1360);
   c.strokeStyle='rgba(255,190,110,.13)';c.lineWidth=3;
-  for(let i=0;i<4;i++){c.beginPath();c.moveTo(x+18+i*24,-20);c.lineTo(x+14+i*24,1300);c.stroke()}}
- c.fillStyle='#120a05';c.fillRect(-40,-46,800,96);
- c.fillStyle='rgba(255,190,110,.10)';c.fillRect(-40,44,800,5)});
- fgDraw('kayu',u,a,.9)}
+  for(let i=0;i<3;i++){c.beginPath();c.moveTo(x+14+i*20,-20);c.lineTo(x+11+i*20,1300);c.stroke()}}
+ c.fillStyle='rgba(18,10,5,.55)';c.fillRect(-40,-46,800,40)});
+ fgDraw('kayu',u,a*.55,.9)}
 function fgJendela(u,a=.88){fgSprite('jendela',5,c=>{
  c.fillStyle='#0e0805';
- c.fillRect(-30,-30,74,1340);c.fillRect(676,-30,74,1340);
- c.fillRect(-30,-34,780,74);c.fillRect(-30,1018,780,30);
- c.fillRect(112,-20,17,1060);c.fillRect(591,-20,17,1060);
- c.strokeStyle='rgba(255,190,110,.14)';c.lineWidth=3;
- c.beginPath();c.moveTo(44,0);c.lineTo(44,1040);c.moveTo(676,0);c.lineTo(676,1040);c.stroke()});
- fgDraw('jendela',u,a,.7)}
+ c.fillRect(-26,-30,48,1340);c.fillRect(698,-30,48,1340);
+ c.fillRect(-30,-34,780,42);
+ c.strokeStyle='rgba(255,190,110,.12)';c.lineWidth=3;
+ c.beginPath();c.moveTo(22,0);c.lineTo(22,1280);c.moveTo(698,0);c.lineTo(698,1280);c.stroke()});
+ fgDraw('jendela',u,a*.6,.7)}
 function fgRambut(u,a=.4){fgSprite('rambut',8,c=>{
  c.strokeStyle='#020202';c.lineCap='round';
  for(let i=0;i<26;i++){const sd=i<13?-1:1,x=360+sd*(315+((i*37)%95)),len=260+((i*97)%420);
